@@ -53,6 +53,7 @@ async function fetchOfferDetails(offerId) {
 
         return {
             offerId: getColumnValue('id_oferta'),
+            numeroPedido: getColumnValue('numero_pedido'),
             origin: getColumnValue('origen'),
             destination: getColumnValue('destino'),
             cargo: getColumnValue('mercancia'),
@@ -144,6 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('apellidos').textContent = offerDetails.apellidos;
         document.getElementById('telefono').textContent = offerDetails.telefono;
         document.getElementById('cc').textContent = offerDetails.cc;
+        document.getElementById('numeroPedido').textContent = offerDetails.numeroPedido;
 
         document.getElementById('loadingMessage').style.display = 'none';
         document.getElementById('offerContent').style.display = 'block';
