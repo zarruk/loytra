@@ -17,12 +17,28 @@ async function fetchOfferDetails(offerId) {
         const text = await response.text();
         console.log('Datos crudos:', text); // Para debugging
 
-        // Convertir CSV a array
-        const rows = text.split('\n').map(row => 
-            row.split(',').map(cell => 
-                cell.replace(/^"|"$/g, '') // Remover comillas
-            )
-        );
+        // Convertir CSV a array con parsing correcto para valores con comas
+        const parseCSVRow = (row) => {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < row.length; i++) {
+                const char = row[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        };
+        
+        const rows = text.split('\n').map(row => parseCSVRow(row));
 
         console.log('Filas procesadas:', rows); // Para debugging
 
@@ -60,6 +76,7 @@ async function fetchOfferDetails(offerId) {
             vehicleType: getColumnValue('tipo_de_vehiculo'),
             client: getColumnValue('cliente'),
             placaVehiculo: getColumnValue('placa_vehiculo'),
+            placaRemolque: getColumnValue('placa_remolque'),
             claseVehiculo: getColumnValue('clase_vehiculo'),
             carroceria: getColumnValue('carroceria'),
             valorRemesa: getColumnValue('valor_remesa'),
@@ -138,6 +155,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('vehicleType').textContent = offerDetails.vehicleType;
         document.getElementById('client').textContent = offerDetails.client;
         document.getElementById('placaVehiculo').textContent = offerDetails.placaVehiculo;
+        // Mostrar placa del remolque solo si existe
+        (function() {
+            const placaRemolqueRow = document.getElementById('placaRemolqueRow');
+            if (placaRemolqueRow) {
+                const value = (offerDetails.placaRemolque || '').trim();
+                if (value && value.toLowerCase() !== 'no disponible') {
+                    const target = document.getElementById('placaRemolque');
+                    if (target) target.textContent = value;
+                    placaRemolqueRow.style.display = 'list-item';
+                } else {
+                    placaRemolqueRow.style.display = 'none';
+                }
+            }
+        })();
         document.getElementById('claseVehiculo').textContent = offerDetails.claseVehiculo;
         document.getElementById('carroceria').textContent = offerDetails.carroceria;
         document.getElementById('valorRemesa').textContent = offerDetails.valorRemesa;
